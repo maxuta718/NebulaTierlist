@@ -158,6 +158,8 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
             UUID opponentId = match.opponentOf(player.getUniqueId());
             activeMatches.remove(opponentId);
             increment(player, match.mode(), "losses");
+            Set<String> updatedPlayers = new LinkedHashSet<>();
+            updatedPlayers.add(player.getName());
             Player opponent = Bukkit.getPlayer(opponentId);
             if (opponent != null) {
                 increment(opponent, match.mode(), "wins");

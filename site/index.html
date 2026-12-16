@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d12">
+    <meta
+      name="description"
+      content="Демонстрационный PvP-лидерборд Minecraft — статистика игроков и уровни оружия."
+    >
+    <title>Лидерборд — Nebula</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell" id="top">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="Nebula — на главную">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span class="brand-name">NEBULA<span class="brand-dot">.</span></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Основная навигация">
+          <a class="nav-link" href="#top">Главная</a>
+          <a class="nav-link is-active" href="#leaderboard">Лидерборд</a>
+          <a class="nav-link" href="#about">О сервере</a>
+        </nav>
+
+        <button class="server-address" id="copy-address" type="button" aria-label="Скопировать адрес сервера">
+          <span class="server-status" aria-hidden="true"></span>
+          <span class="server-ip">play.nebula.example</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M5.5 5.5V3.75A1.25 1.25 0 0 1 6.75 2.5h5.5A1.25 1.25 0 0 1 13.5 3.75v5.5a1.25 1.25 0 0 1-1.25 1.25H10.5M3.75 5.5h5.5A1.25 1.25 0 0 1 10.5 6.75v5.5a1.25 1.25 0 0 1-1.25 1.25h-5.5A1.25 1.25 0 0 1 2.5 12.25v-5.5A1.25 1.25 0 0 1 3.75 5.5Z"/>
+          </svg>
+        </button>
+      </header>
+
+      <main id="leaderboard">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> БОЕВАЯ АРЕНА · СЕЗОН 04</p>
+            <h1 id="page-title">ЛИДЕР<span>БОРД</span></h1>
+            <p class="hero-description">Лучшие бойцы Nebula. Докажи, что ты достоин первого места.</p>
+          </div>
+          <div class="hero-aside" aria-label="Демонстрационный режим">
+            <span class="demo-icon" aria-hidden="true">✳</span>
+            <span><strong>ТЕСТОВЫЙ РЕЖИМ</strong><small>Данные для примера</small></span>
+          </div>
+        </section>
+
+        <section class="board-section" aria-label="Рейтинг игроков">
+          <div class="board-toolbar">
+            <div class="period-switch" role="tablist" aria-label="Период статистики">
+              <button
+                class="period-tab is-selected"
+                id="tab-current"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="player-list"
+                data-period="current"
+              >Сейчас</button>
+              <button
+                class="period-tab"
+                id="tab-all-time"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="player-list"
+                data-period="allTime"
+                tabindex="-1"
+              >За всё время</button>
+            </div>
+            <p class="updated-label"><span class="updated-dot"></span><span id="period-note">Текущий сезон</span></p>
+          </div>
+
+          <div class="table-heading" aria-hidden="true">
+            <span>МЕСТО</span>
+            <span>ИГРОК</span>
+            <span class="weapon-heading" data-weapon="sword"></span>
+            <span class="weapon-heading" data-weapon="axe"></span>
+            <span class="weapon-heading" data-weapon="bow"></span>
+            <span class="weapon-heading" data-weapon="trident"></span>
+            <span class="weapon-heading" data-weapon="mace"></span>
+          </div>
+
+          <div class="player-list" id="player-list" role="tabpanel" aria-labelledby="tab-current" aria-live="polite">
+            <p class="loading-message">Загружаем игроков…</p>
+          </div>
+
+          <p class="board-footnote"><span aria-hidden="true">✳</span> Статистика и уровни оружия — демонстрационные.</p>
+        </section>
+      </main>
+
+      <footer class="site-footer" id="about">
+        <a class="footer-brand" href="#top">NEBULA<span class="brand-dot">.</span></a>
+        <p>Побеждай честно. Поднимайся выше.</p>
+        <span class="footer-version">MINECRAFT 1.21.11</span>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

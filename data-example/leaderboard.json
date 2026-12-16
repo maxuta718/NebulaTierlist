@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "weapons": [
+    { "id": "sword", "label": "Меч", "shortLabel": "Меч" },
+    { "id": "axe", "label": "Топор", "shortLabel": "Топор" },
+    { "id": "bow", "label": "Лук", "shortLabel": "Лук" },
+    { "id": "trident", "label": "Трезубец", "shortLabel": "Трезубец" },
+    { "id": "mace", "label": "Булава", "shortLabel": "Булава" }
+  ],
+  "periods": {
+    "current": {
+      "note": "Текущий сезон",
+      "players": [
+        {
+          "rank": 1,
+          "name": "VoidWalker",
+          "skin": "../data-example/skins/voidwalker.svg",
+          "wins": 248,
+          "stats": {
+            "sword": { "tier": "HT3", "kills": 184 },
+            "axe": { "tier": "LT4", "kills": 96 },
+            "bow": { "tier": "LT3", "kills": 73 },
+            "trident": { "tier": "HT4", "kills": 51 },
+            "mace": { "tier": "LT4", "kills": 38 }
+          }
+        },
+        {
+          "rank": 2,
+          "name": "EmberFox",
+          "skin": "../data-example/skins/emberfox.svg",
+          "wins": 221,
+          "stats": {
+            "sword": { "tier": "LT3", "kills": 163 },
+            "axe": { "tier": "HT4", "kills": 124 },
+            "bow": { "tier": "LT4", "kills": 69 },
+            "trident": { "tier": "LT4", "kills": 47 },
+            "mace": { "tier": "HT5", "kills": 33 }
+          }
+        },
+        {
+          "rank": 3,
+          "name": "BlockSmith",
+          "skin": "../data-example/skins/blocksmith.svg",
+          "wins": 198,
+          "stats": {
+            "sword": { "tier": "LT4", "kills": 147 },
+            "axe": { "tier": "LT3", "kills": 109 },
+            "bow": { "tier": "HT4", "kills": 82 },
+            "trident": { "tier": "LT5", "kills": 41 },
+            "mace": { "tier": "LT4", "kills": 29 }
+          }
+        },
+        {
+          "rank": 4,
+          "name": "LunaCraft",
+          "skin": "../data-example/skins/lunacraft.svg",
+          "wins": 174,
+          "stats": {
+            "sword": { "tier": "LT4", "kills": 132 },
+            "axe": { "tier": "LT4", "kills": 88 },
+            "bow": { "tier": "HT3", "kills": 76 },
+            "trident": { "tier": "LT4", "kills": 36 },
+            "mace": { "tier": "LT5", "kills": 25 }
+          }
+        },
+        {
+          "rank": 5,
+          "name": "QuartzKnight",
+          "skin": "../data-example/skins/quartzk.svg",
+          "wins": 151,
+          "stats": {
+            "sword": { "tier": "LT5", "kills": 118 },
+            "axe": { "tier": "HT4", "kills": 91 },
+            "bow": { "tier": "LT4", "kills": 54 },
+            "trident": { "tier": "LT5", "kills": 32 },
+            "mace": { "tier": "LT5", "kills": 19 }
+          }
+        }
+      ]
+    },
+    "allTime": {
+      "note": "За всё время · примеры",
+      "players": [
+        {
+          "rank": 1,
+          "name": "BlockSmith",
+          "skin": "../data-example/skins/blocksmith.svg",
+          "wins": 1842,
+          "stats": {
+            "sword": { "tier": "HT3", "kills": 1328 },
+            "axe": { "tier": "HT3", "kills": 946 },
+            "bow": { "tier": "LT3", "kills": 710 },
+            "trident": { "tier": "HT4", "kills": 498 },
+            "mace": { "tier": "LT4", "kills": 312 }
+          }
+        },
+        {
+          "rank": 2,
+          "name": "VoidWalker",
+          "skin": "../data-example/skins/voidwalker.svg",
+          "wins": 1635,
+          "stats": {
+            "sword": { "tier": "HT3", "kills": 1214 },
+            "axe": { "tier": "LT3", "kills": 883 },
+            "bow": { "tier": "HT4", "kills": 754 },
+            "trident": { "tier": "LT4", "kills": 421 },
+            "mace": { "tier": "LT4", "kills": 287 }
+          }
+        },
+        {
+          "rank": 3,
+          "name": "EmberFox",
+          "skin": "../data-example/skins/emberfox.svg",
+          "wins": 1409,
+          "stats": {
+            "sword": { "tier": "LT3", "kills": 1073 },
+            "axe": { "tier": "HT4", "kills": 862 },
+            "bow": { "tier": "LT4", "kills": 621 },
+            "trident": { "tier": "LT4", "kills": 395 },
+            "mace": { "tier": "HT5", "kills": 246 }
+          }
+        },
+        {
+          "rank": 4,
+          "name": "QuartzKnight",
+          "skin": "../data-example/skins/quartzk.svg",
+          "wins": 1186,
+          "stats": {
+            "sword": { "tier": "LT4", "kills": 924 },
+            "axe": { "tier": "LT4", "kills": 713 },
+            "bow": { "tier": "LT4", "kills": 512 },
+            "trident": { "tier": "HT4", "kills": 358 },
+            "mace": { "tier": "LT5", "kills": 203 }
+          }
+        },
+        {
+          "rank": 5,
+          "name": "LunaCraft",
+          "skin": "../data-example/skins/lunacraft.svg",
+          "wins": 1102,
+          "stats": {
+            "sword": { "tier": "LT4", "kills": 886 },
+            "axe": { "tier": "LT4", "kills": 639 },
+            "bow": { "tier": "HT3", "kills": 577 },
+            "trident": { "tier": "LT4", "kills": 314 },
+            "mace": { "tier": "LT5", "kills": 182 }
+          }
+        }
+      ]
+    }
+  }
+}

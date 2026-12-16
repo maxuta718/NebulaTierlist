@@ -35,8 +35,33 @@ operator. Only use commands that you trust: they are run as console.
 
 The plugin saves kills, deaths, wins, and losses by mode in
 `plugins/NebulaTierlist/stats.yml`. Leaving a live match counts as a loss.
-The website is not connected yet, and LT/HT tiers are not automatically
-assigned.
+When Supabase sync is enabled, match results asynchronously upsert one row for
+each player and period (`now` and `all`) to `public.leaderboard`. Until a rating
+formula is agreed, uploaded rows use `points: 0` and `-` for all mode tiers.
+
+## Optional Supabase sync
+
+The website's public publishable key is read-only. For writes, use the
+server-side `service_role` key from Supabase, not the public `anon` or
+publishable key. This key is highly privileged and bypasses row-level security:
+keep it only in the Minecraft server's
+`plugins/NebulaTierlist/config.yml`. Never paste it into this repository, the
+website, chat, logs, or a public screenshot.
+
+After the `leaderboard` table has the columns documented in the repository
+root's `README.md`, set:
+
+```yaml
+api:
+  enabled: true
+  url: "https://YOUR-PROJECT.supabase.co"
+  server-key: "YOUR_PRIVATE_SERVICE_ROLE_KEY"
+```
+
+Replace both example values on the server and run `/nebula reload`. The plugin
+uses the table's `(nickname, period)` key to safely keep the `now` and `all`
+rows separate. Local `stats.yml` remains available if Supabase is unreachable.
+The key is never logged by the plugin.
 
 ## Build and install
 
@@ -49,8 +74,5 @@ The repository also has a GitHub Actions build. After the plugin files are
 sent to GitHub, open **Actions → Build Paper plugin**, select a successful run,
 and download the `NebulaTierlist-plugin` artifact to get the JAR.
 
-The `api` section in the generated config is only a placeholder; this version
-does not send data. Later, an API address and a dedicated API key can be entered
-there on the server. Do not put a GitHub personal access token in the config.
-Never upload the server's generated config or `stats.yml` to the public
-repository.
+Never put a GitHub personal access token in the config. Never upload the
+server's generated config or `stats.yml` to the public repository.

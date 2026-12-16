@@ -2,12 +2,21 @@ package dev.nebula.tierlist;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -40,10 +49,14 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
     private final Map<UUID, PvpMode> queuedPlayers = new HashMap<>();
     private final Map<UUID, ActiveMatch> activeMatches = new HashMap<>();
     private final Map<PvpMode, String> arenaCommands = new EnumMap<>(PvpMode.class);
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
 
     private NamespacedKey modeKey;
     private File statsFile;
     private YamlConfiguration stats;
+    private ApiSettings apiSettings;
 
     @Override
     public void onEnable() {
@@ -56,11 +69,8 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
         }
 
         reloadArenaCommands();
+        reloadApiSettings();
         getServer().getPluginManager().registerEvents(this, this);
-
-        if (getConfig().getBoolean("api.enabled")) {
-            getLogger().warning("API is not implemented yet; statistics will stay on this server.");
-        }
 
         PluginCommand nebulaCommand = getCommand("nebula");
         if (nebulaCommand == null) {
@@ -115,19 +125,24 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
         activeMatches.remove(opponentId);
         increment(player, match.mode(), "deaths");
         increment(player, match.mode(), "losses");
+        Set<String> updatedPlayers = new LinkedHashSet<>();
+        updatedPlayers.add(player.getName());
         if (opponentGotKill) {
             increment(killer, match.mode(), "kills");
+            updatedPlayers.add(killer.getName());
         }
 
         player.sendMessage(ChatColor.RED + "Матч окончен. Ты проиграл.");
         Player opponent = Bukkit.getPlayer(opponentId);
         if (opponent != null) {
             increment(opponent, match.mode(), "wins");
+            updatedPlayers.add(opponent.getName());
             opponent.sendMessage(opponentGotKill
                     ? ChatColor.GREEN + "Ты победил в режиме " + match.mode().displayName + "!"
                     : ChatColor.YELLOW + "Матч окончен.");
         }
         saveStats();
+        syncLeaderboardPlayers(updatedPlayers);
     }
 
     @EventHandler
@@ -146,9 +161,11 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
             Player opponent = Bukkit.getPlayer(opponentId);
             if (opponent != null) {
                 increment(opponent, match.mode(), "wins");
+                updatedPlayers.add(opponent.getName());
                 opponent.sendMessage(ChatColor.YELLOW + "Соперник вышел. Матч завершён.");
             }
             saveStats();
+            syncLeaderboardPlayers(updatedPlayers);
         }
     }
 
@@ -183,6 +200,7 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
 
             reloadConfig();
             reloadArenaCommands();
+            reloadApiSettings();
             sender.sendMessage(ChatColor.GREEN + "Config reloaded.");
             return true;
         }
@@ -195,6 +213,7 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
 
             resetCurrentStats();
             saveStats();
+            syncAllLeaderboardPlayers();
             sender.sendMessage(ChatColor.GREEN + "Current-period statistics were reset. All-time stats were kept.");
             return true;
         }
@@ -293,6 +312,153 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
             command = command.substring(1);
         }
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+    }
+
+    private void reloadApiSettings() {
+        apiSettings = null;
+        if (!getConfig().getBoolean("api.enabled")) {
+            return;
+        }
+
+        String baseUrl = getConfig().getString("api.url", "");
+        String serverKey = getConfig().getString("api.server-key", "");
+        baseUrl = baseUrl == null ? "" : baseUrl.trim();
+        serverKey = serverKey == null ? "" : serverKey.trim();
+        if (baseUrl.isEmpty() || serverKey.isEmpty()) {
+            getLogger().warning("Supabase sync is enabled, but api.url or api.server-key is empty.");
+            return;
+        }
+        if (serverKey.contains("\r") || serverKey.contains("\n")) {
+            getLogger().warning("Supabase sync is disabled because api.server-key contains invalid characters.");
+            return;
+        }
+
+        try {
+            URI baseUri = URI.create(baseUrl);
+            if (!"https".equalsIgnoreCase(baseUri.getScheme())
+                    || baseUri.getHost() == null
+                    || baseUri.getUserInfo() != null
+                    || baseUri.getQuery() != null
+                    || baseUri.getFragment() != null) {
+                getLogger().warning("Supabase sync is disabled because api.url must be a valid HTTPS base URL.");
+                return;
+            }
+
+            String normalizedBaseUrl = baseUrl.replaceAll("/+$", "");
+            URI endpoint = URI.create(
+                    normalizedBaseUrl + "/rest/v1/leaderboard?on_conflict=nickname,period");
+            apiSettings = new ApiSettings(endpoint, serverKey);
+            getLogger().info("Supabase leaderboard sync is enabled.");
+        } catch (IllegalArgumentException exception) {
+            getLogger().log(Level.WARNING, "Supabase sync is disabled because api.url is invalid.", exception);
+        }
+    }
+
+    private void syncLeaderboardPlayers(Iterable<String> nicknames) {
+        ApiSettings settings = apiSettings;
+        if (settings == null) {
+            return;
+        }
+
+        String payload = createLeaderboardPayload(nicknames);
+        if (payload.equals("[]")) {
+            return;
+        }
+
+        HttpRequest request;
+        try {
+            request = HttpRequest.newBuilder(settings.endpoint())
+                    .timeout(Duration.ofSeconds(10))
+                    .header("apikey", settings.serverKey())
+                    .header("Authorization", "Bearer " + settings.serverKey())
+                    .header("Content-Type", "application/json")
+                    .header("Prefer", "resolution=merge-duplicates")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+        } catch (IllegalArgumentException exception) {
+            getLogger().log(Level.WARNING, "Could not create Supabase request; check the API key format.", exception);
+            return;
+        }
+
+        httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+                .whenComplete((response, failure) -> {
+                    if (failure != null) {
+                        Throwable cause = failure instanceof CompletionException && failure.getCause() != null
+                                ? failure.getCause()
+                                : failure;
+                        getLogger().log(Level.WARNING, "Supabase leaderboard sync failed.", cause);
+                    } else if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                        getLogger().warning(
+                                "Supabase leaderboard sync returned HTTP " + response.statusCode() + ".");
+                    }
+                });
+    }
+
+    private void syncAllLeaderboardPlayers() {
+        ConfigurationSection players = stats.getConfigurationSection("players");
+        if (players == null) {
+            return;
+        }
+
+        List<String> nicknames = new ArrayList<>();
+        for (String playerId : players.getKeys(false)) {
+            String nickname = stats.getString("players." + playerId + ".name", "");
+            if (!nickname.isBlank()) {
+                nicknames.add(nickname);
+            }
+        }
+        syncLeaderboardPlayers(nicknames);
+    }
+
+    private String createLeaderboardPayload(Iterable<String> nicknames) {
+        List<String> rows = new ArrayList<>();
+        Set<String> uniqueNicknames = new LinkedHashSet<>();
+        for (String nickname : nicknames) {
+            uniqueNicknames.add(nickname);
+        }
+        for (String nickname : uniqueNicknames) {
+            if (nickname == null || nickname.isBlank()) {
+                continue;
+            }
+            rows.add(createLeaderboardRow(nickname, "now"));
+            rows.add(createLeaderboardRow(nickname, "all"));
+        }
+        return "[" + String.join(",", rows) + "]";
+    }
+
+    private String createLeaderboardRow(String nickname, String period) {
+        StringBuilder row = new StringBuilder("{")
+                .append("\"nickname\":\"").append(escapeJson(nickname)).append("\",")
+                .append("\"period\":\"").append(period).append("\",")
+                .append("\"points\":0");
+        for (PvpMode mode : PvpMode.values()) {
+            row.append(",\"").append(mode.id).append("\":\"-\"");
+        }
+        return row.append('}').toString();
+    }
+
+    private String escapeJson(String value) {
+        StringBuilder escaped = new StringBuilder(value.length() + 8);
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            switch (character) {
+                case '"' -> escaped.append("\\\"");
+                case '\\' -> escaped.append("\\\\");
+                case '\b' -> escaped.append("\\b");
+                case '\f' -> escaped.append("\\f");
+                case '\n' -> escaped.append("\\n");
+                case '\r' -> escaped.append("\\r");
+                case '\t' -> escaped.append("\\t");
+                default -> {
+                    if (character < 0x20) {
+                        escaped.append(String.format("\\u%04x", (int) character));
+                    } else {
+                        escaped.append(character);
+                    }
+                }
+            }
+        }
+        return escaped.toString();
     }
 
     private boolean isSafeCommandName(String name) {
@@ -425,6 +591,9 @@ public final class NebulaTierlistPlugin extends JavaPlugin implements Listener, 
         private UUID opponentOf(UUID playerId) {
             return firstPlayer.equals(playerId) ? secondPlayer : firstPlayer;
         }
+    }
+
+    private record ApiSettings(URI endpoint, String serverKey) {
     }
 
     private final class ModeMenuHolder implements InventoryHolder {

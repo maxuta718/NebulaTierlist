@@ -14,8 +14,9 @@ mode-commands:
   axe: ""
   spear: ""
 
-# Reserved for a future separate API. This plugin version does not send data.
-# Never use a GitHub personal access token here.
+# Optional Supabase REST API sync. The key must be stored only on the game server.
+# Use a server-side write key, not the public publishable/anon key.
+# Never commit this file or share the key; do not use a GitHub token.
 api:
   enabled: false
   url: ""

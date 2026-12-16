@@ -31,12 +31,30 @@ API.
 
 ## Подключение таблицы Supabase
 
-Сайт читает таблицу `public.leaderboard` только через публичный ключ. В
-Supabase откройте **SQL Editor**, выполните запрос ниже, чтобы включить RLS и
-разрешить анонимным посетителям только чтение:
+Сайт читает таблицу `public.leaderboard` только через публичный ключ. Если
+таблицы ещё нет, в Supabase откройте **SQL Editor** и выполните:
 
 ```sql
+create table if not exists public.leaderboard (
+  nickname text not null,
+  period text not null check (period in ('now', 'all')),
+  points numeric not null default 0,
+  crystal text not null default '-',
+  sword text not null default '-',
+  anchor text not null default '-',
+  pot text not null default '-',
+  uhc text not null default '-',
+  shield text not null default '-',
+  pearl text not null default '-',
+  mace text not null default '-',
+  axe text not null default '-',
+  spear text not null default '-',
+  primary key (nickname, period)
+);
+
 alter table public.leaderboard enable row level security;
+
+grant select on public.leaderboard to anon;
 
 create policy "Public can read leaderboard"
 on public.leaderboard
@@ -45,7 +63,8 @@ to anon
 using (true);
 ```
 
-Не добавляйте политики на `INSERT`, `UPDATE` или `DELETE` для роли `anon`.
-Сайт автоматически показывает примеры, если таблица пустая или недоступна.
+Этот доступ разрешает посетителям сайта только чтение. Не добавляйте публичные
+права или политики на `INSERT`, `UPDATE` или `DELETE`. Сайт автоматически
+показывает примеры, если таблица пустая или недоступна.
 Чтобы заполнить таблицу статистикой Paper-плагина, позже понадобится отдельный
 защищённый API; сам плагин пока не подключён к Supabase.

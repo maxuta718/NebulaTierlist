@@ -4,15 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ЛИДЕРБОРД — PvP Minecraft 1.21.11</title>
-  <!-- Подключаем современный шрифт Inter и пиксельный шрифт для заголовка -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
 
   <style>
-    /* =====================================================================
-       1. ОСНОВНЫЕ ЦВЕТА И СБРОС СТИЛЕЙ
-       ===================================================================== */
     :root {
       --bg-page: #111317;
       --bg-nav: #111317;
@@ -22,7 +18,7 @@
       --text-muted: #9ca3af;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -39,9 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* =====================================================================
-       2. ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ (КАК НА СКРИНШОТЕ)
-       ===================================================================== */
     .navbar {
       width: 100%;
       background-color: var(--bg-nav);
@@ -63,7 +56,6 @@
       gap: 16px;
     }
 
-    /* Логотип сервера слева */
     .brand {
       display: flex;
       align-items: center;
@@ -80,7 +72,6 @@
       height: 26px;
     }
 
-    /* Центральные ссылки */
     .nav-links {
       display: flex;
       align-items: center;
@@ -110,7 +101,6 @@
       opacity: 0.85;
     }
 
-    /* Кнопка «Личный кабинет (для овнера)» справа */
     .owner-btn {
       display: flex;
       align-items: center;
@@ -134,9 +124,6 @@
       color: #ffffff;
     }
 
-    /* =====================================================================
-       3. ОСНОВНОЙ КОНТЕЙНЕР, ЗАГОЛОВОК И ВКЛАДКИ
-       ===================================================================== */
     .container {
       width: 100%;
       max-width: 1060px;
@@ -146,7 +133,6 @@
       align-items: center;
     }
 
-    /* Крупный пиксельный заголовок ЛИДЕРБОРД */
     h1 {
       font-family: 'Silkscreen', 'Inter', sans-serif;
       font-size: clamp(32px, 6vw, 48px);
@@ -159,7 +145,6 @@
       text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
     }
 
-    /* Переключатели «Сейчас» и «За всё время» */
     .tabs {
       display: inline-flex;
       background-color: #181a20;
@@ -196,9 +181,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     }
 
-    /* =====================================================================
-       4. КАРТОЧКИ ИГРОКОВ (ТОП-3 С ГРАДИЕНТАМИ И 3D-СКИНАМИ)
-       ===================================================================== */
     .leaderboard-list {
       width: 100%;
       display: flex;
@@ -224,7 +206,7 @@
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       min-height: 78px;
-      padding: 10px 18px 10px 115px; /* Слева оставляем место под 3D-фигурку скина */
+      padding: 10px 18px 10px 115px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -237,14 +219,13 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
     }
 
-    /* Градиенты для 1, 2 и 3 места как на скриншоте */
     .player-card.rank-1 {
       background: linear-gradient(90deg, #991b1b 0%, #4a1818 42%, #1d1a1a 100%);
       border-color: rgba(239, 68, 68, 0.35);
     }
 
     .player-card.rank-2 {
-      background: linear-gradient(90deg, #b45309 0%, #4d2809 42%, #1d1a18 100%);
+      background: linear-gradient(90deg, #b45309 0%, #4d2809 42%, #1d1a1a 100%);
       border-color: rgba(245, 158, 11, 0.35);
     }
 
@@ -253,7 +234,6 @@
       border-color: rgba(96, 165, 250, 0.3);
     }
 
-    /* 3D-рендер скина игрока, слегка выступающий за верхний край карточки */
     .skin-body {
       position: absolute;
       left: 16px;
@@ -266,7 +246,6 @@
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
     }
 
-    /* Место и ник игрока */
     .player-identity {
       display: flex;
       align-items: center;
@@ -297,9 +276,6 @@
       opacity: 0.78;
     }
 
-    /* =====================================================================
-       5. РЯД ИЗ 10 ПЛАШЕК ОРУЖИЯ С РАНГАМИ (LT / HT)
-       ===================================================================== */
     .tiers-row {
       display: flex;
       align-items: center;
@@ -345,9 +321,6 @@
       color: #6b7280;
     }
 
-    /* =====================================================================
-       6. ВСПЛЫВАЮЩЕЕ ОКНО (ДЛЯ КНОПКИ ОВНЕРА И ЗАГЛУШЕК МЕНЮ)
-       ===================================================================== */
     .toast-box {
       position: fixed;
       bottom: 24px;
@@ -383,12 +356,9 @@
       gap: 6px;
     }
 
-    /* =====================================================================
-       7. АДАПТАЦИЯ ПОД МОБИЛЬНЫЕ ЭКРАНЫ И ПЛАНШЕТЫ
-       ===================================================================== */
     @media (max-width: 920px) {
       .nav-links {
-        display: none; /* На узких экранах скрываем второстепенные ссылки шапки */
+        display: none;
       }
 
       .player-card {
@@ -399,7 +369,7 @@
 
       .tiers-row {
         width: 100%;
-        overflow-x: auto; /* Горизонтальная прокрутка плашек оружия на телефоне */
+        overflow-x: auto;
         padding-bottom: 4px;
       }
 
@@ -432,10 +402,8 @@
 </head>
 <body>
 
-  <!-- ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ -->
   <nav class="navbar">
     <div class="nav-inner">
-      <!-- Логотип -->
       <a href="#" class="brand" onclick="event.preventDefault()">
         <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
           <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
@@ -445,7 +413,6 @@
         <span>PVPTIERS</span>
       </a>
 
-      <!-- Разделы меню -->
       <div class="nav-links">
         <a class="nav-link" onclick="showNotice('Раздел «Тирлисты»', 'Здесь можно будет смотреть списки игроков по каждому отдельному режиму.')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -465,7 +432,6 @@
         </a>
       </div>
 
-      <!-- Кнопка личного кабинета для овнера -->
       <button class="owner-btn" onclick="showNotice('Личный кабинет (для овнера)', 'Эта кнопка зарезервирована под панель владельца сервера, когда ты подключишь плагин Minecraft 1.21.11.')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
@@ -476,11 +442,9 @@
     </div>
   </nav>
 
-  <!-- ОСНОВНОЙ БЛОК ЛИДЕРБОРДА -->
   <main class="container">
     <h1>ЛИДЕРБОРД</h1>
 
-    <!-- Переключатели режимов отображения -->
     <div class="tabs" role="tablist">
       <button class="tab-btn active" id="tab-now" onclick="switchTab('now')">
         ⚡ Сейчас
@@ -492,32 +456,21 @@
 
     <p class="data-status" id="data-status" role="status" aria-live="polite"></p>
 
-    <!-- Список карточек игроков -->
     <div class="leaderboard-list" id="leaderboard-list"></div>
   </main>
 
-  <!-- Всплывающее уведомление (вместо стандартных окон браузера) -->
   <div class="toast-box" id="toast-box">
     <div class="toast-title" id="toast-title">Уведомление</div>
     <div id="toast-text"></div>
   </div>
 
   <script>
-    /* =======================================================================
-       [БЛОК ДАННЫХ ДЛЯ БУДУЩЕГО ПЛАГИНА MINECRAFT 1.21.11]
-
-       Ниже лежат демонстрационные примеры игроков и рангов (LT/HT).
-       Когда твой плагин будет сохранять статистику в JSON-файл (например, stats.json),
-       мы просто заменим этот объект на загрузку через fetch('stats.json').
-       ======================================================================= */
     const DEMO_DATA = {
       now: [
         {
           rank: 1,
           nickname: "kolufan",
           points: 2400,
-          // 10 режимов строго по порядку как на скриншоте:
-          // crystal, sword, anchor, pot, uhc, shield, pearl, mace, axe, spear
           tiers: {
             crystal: "LT4",
             sword: "LT3",
@@ -583,7 +536,6 @@
           }
         }
       ],
-
       allTime: [
         {
           rank: 1,
@@ -639,7 +591,6 @@
       ]
     };
 
-    // This publishable key is intended for browser use. Keep table access read-only with RLS.
     const SUPABASE_URL = "https://fhsmfyhwoukauyeclddh.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_9QJY9eVeUuixTwWptFyvGA_-ynelcyJ";
     const LEADERBOARD_COLUMNS = [
@@ -647,9 +598,6 @@
       "uhc", "shield", "pearl", "mace", "axe", "spear"
     ];
 
-    /* =======================================================================
-       10 ПИКСЕЛЬНЫХ ИКОНОК ПРЕДМЕТОВ MINECRAFT (SVG ПИКСЕЛЬ-АРТ)
-       ======================================================================= */
     const MODES_CONFIG = [
       {
         key: "crystal",
@@ -756,9 +704,6 @@
       }
     ];
 
-    /* =======================================================================
-       ОТРИСОВКА КАРТОЧЕК ИГРОКОВ
-       ======================================================================= */
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -775,12 +720,10 @@
 
       players.forEach(player => {
         const rankClass = player.rank <= 3 ? `rank-${player.rank}` : '';
-        // Используем 3D-рендер скина в полный рост как на скриншоте
         const skinBodyUrl = `https://mc-heads.net/body/${encodeURIComponent(player.nickname)}/100`;
         const fallbackBodyUrl = `https://mc-heads.net/body/Steve/100`;
         const safeNickname = escapeHtml(player.nickname);
 
-        // Собираем 10 плашек оружия с рангами
         const badgesHtml = MODES_CONFIG.map(mode => {
           const rankValue = player.tiers[mode.key] || "-";
           const isUnranked = rankValue === "-";
@@ -816,9 +759,6 @@
       });
     }
 
-    /* =======================================================================
-       ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК («Сейчас» / «За всё время»)
-       ======================================================================= */
     function setDataStatus(message, isLive = false) {
       const status = document.getElementById('data-status');
       status.textContent = message;
@@ -857,7 +797,8 @@
       const endpoint = `${SUPABASE_URL}/rest/v1/leaderboard?${query.toString()}`;
       const response = await fetch(endpoint, {
         headers: {
-          apikey: SUPABASE_ANON_KEY
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         },
         cache: 'no-store'
       });
@@ -901,9 +842,6 @@
       }
     }
 
-    /* =======================================================================
-       ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ ДЛЯ КНОПОК МЕНЮ И ЛИЧНОГО КАБИНЕТА ОВНЕРА
-       ======================================================================= */
     let toastTimer = null;
     function showNotice(title, text) {
       const box = document.getElementById('toast-box');
@@ -917,7 +855,6 @@
       }, 4500);
     }
 
-    // Запускаем отрисовку при открытии страницы
     window.addEventListener('DOMContentLoaded', () => {
       switchTab('now');
     });

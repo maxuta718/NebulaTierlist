@@ -1,0 +1,22 @@
+# Add one trusted server command for each PvP mode.
+# Commands run as the console. Available placeholders: %player%, %opponent%, %mode%.
+# Example for a plugin that supports /warp <player> <warp-name>:
+# crystal: "warp %player% crystal"
+mode-commands:
+  crystal: ""
+  sword: ""
+  anchor: ""
+  pot: ""
+  uhc: ""
+  shield: ""
+  pearl: ""
+  mace: ""
+  axe: ""
+  spear: ""
+
+# Reserved for a future separate API. This plugin version does not send data.
+# Never use a GitHub personal access token here.
+api:
+  enabled: false
+  url: ""
+  server-key: ""

@@ -1,0 +1,14 @@
+name: NebulaTierlist
+version: 0.1.0
+main: dev.nebula.tierlist.NebulaTierlistPlugin
+api-version: '1.21'
+description: Queues PvP players by mode and records match results.
+commands:
+  nebula:
+    description: Open the PvP queue or manage the Nebula plugin.
+    usage: /nebula <menu|cancel|status|reload|reset-current>
+    aliases: [tiers]
+permissions:
+  nebula.admin:
+    description: Allows managing NebulaTierlist.
+    default: op

@@ -206,6 +206,18 @@
       gap: 14px;
     }
 
+    .data-status {
+      min-height: 18px;
+      margin: -22px 0 18px;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .data-status.is-live {
+      color: #86efac;
+    }
+
     .player-card {
       position: relative;
       background-color: var(--bg-card);
@@ -275,6 +287,14 @@
       font-weight: 800;
       color: #ffffff;
       letter-spacing: 0.01em;
+    }
+
+    .player-points {
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0.78;
     }
 
     /* =====================================================================
@@ -470,6 +490,8 @@
       </button>
     </div>
 
+    <p class="data-status" id="data-status" role="status" aria-live="polite"></p>
+
     <!-- Список карточек игроков -->
     <div class="leaderboard-list" id="leaderboard-list"></div>
   </main>
@@ -493,6 +515,7 @@
         {
           rank: 1,
           nickname: "kolufan",
+          points: 2400,
           // 10 режимов строго по порядку как на скриншоте:
           // crystal, sword, anchor, pot, uhc, shield, pearl, mace, axe, spear
           tiers: {
@@ -511,6 +534,7 @@
         {
           rank: 2,
           nickname: "max321QQ",
+          points: 2180,
           tiers: {
             crystal: "LT3",
             sword: "HT3",
@@ -527,6 +551,7 @@
         {
           rank: 3,
           nickname: "LargorN",
+          points: 1930,
           tiers: {
             crystal: "HT5",
             sword: "HT3",
@@ -543,6 +568,7 @@
         {
           rank: 4,
           nickname: "ItzGlimpse",
+          points: 1710,
           tiers: {
             crystal: "HT3",
             sword: "HT2",
@@ -562,6 +588,7 @@
         {
           rank: 1,
           nickname: "max321QQ",
+          points: 9800,
           tiers: {
             crystal: "HT1",
             sword: "HT1",
@@ -578,6 +605,7 @@
         {
           rank: 2,
           nickname: "kolufan",
+          points: 9250,
           tiers: {
             crystal: "LT1",
             sword: "HT2",
@@ -594,6 +622,7 @@
         {
           rank: 3,
           nickname: "LargorN",
+          points: 8740,
           tiers: {
             crystal: "HT2",
             sword: "HT2",
@@ -609,6 +638,14 @@
         }
       ]
     };
+
+    // This publishable key is intended for browser use. Keep table access read-only with RLS.
+    const SUPABASE_URL = "https://fhsmfyhwoukauyeclddh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_9QJY9eVeUuixTwWptFyvGA_-ynelcyJ";
+    const LEADERBOARD_COLUMNS = [
+      "nickname", "period", "points", "crystal", "sword", "anchor", "pot",
+      "uhc", "shield", "pearl", "mace", "axe", "spear"
+    ];
 
     /* =======================================================================
        10 ПИКСЕЛЬНЫХ ИКОНОК ПРЕДМЕТОВ MINECRAFT (SVG ПИКСЕЛЬ-АРТ)
@@ -722,6 +759,16 @@
     /* =======================================================================
        ОТРИСОВКА КАРТОЧЕК ИГРОКОВ
        ======================================================================= */
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
     function renderLeaderboard(players) {
       const container = document.getElementById('leaderboard-list');
       container.innerHTML = '';
@@ -731,6 +778,7 @@
         // Используем 3D-рендер скина в полный рост как на скриншоте
         const skinBodyUrl = `https://mc-heads.net/body/${encodeURIComponent(player.nickname)}/100`;
         const fallbackBodyUrl = `https://mc-heads.net/body/Steve/100`;
+        const safeNickname = escapeHtml(player.nickname);
 
         // Собираем 10 плашек оружия с рангами
         const badgesHtml = MODES_CONFIG.map(mode => {
@@ -740,7 +788,7 @@
           return `
             <div class="tier-badge" title="${mode.title}: ${rankValue}">
               ${mode.svg}
-              <span class="tier-label ${isUnranked ? 'unranked' : ''}">${rankValue}</span>
+              <span class="tier-label ${isUnranked ? 'unranked' : ''}">${escapeHtml(rankValue)}</span>
             </div>
           `;
         }).join('');
@@ -750,12 +798,13 @@
             <img
               class="skin-body"
               src="${skinBodyUrl}"
-              alt="Скин ${player.nickname}"
+              alt="Скин ${safeNickname}"
               onerror="this.onerror=null; this.src='${fallbackBodyUrl}';"
             >
             <div class="player-identity">
               <span class="rank-num">${player.rank}</span>
-              <span class="player-nick">${player.nickname}</span>
+              <span class="player-nick">${safeNickname}</span>
+              <span class="player-points">${escapeHtml(player.points)} pts</span>
             </div>
             <div class="tiers-row">
               ${badgesHtml}
@@ -770,10 +819,86 @@
     /* =======================================================================
        ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК («Сейчас» / «За всё время»)
        ======================================================================= */
-    function switchTab(tabName) {
+    function setDataStatus(message, isLive = false) {
+      const status = document.getElementById('data-status');
+      status.textContent = message;
+      status.classList.toggle('is-live', isLive);
+    }
+
+    let activeTabRequest = 0;
+
+    function normalizeRows(rows) {
+      return rows
+        .filter(row => typeof row.nickname === 'string' && row.nickname.trim())
+        .map(row => {
+          const tiers = {};
+          MODES_CONFIG.forEach(mode => {
+            const value = typeof row[mode.key] === 'string' ? row[mode.key].trim().toUpperCase() : '-';
+            tiers[mode.key] = /^(LT|HT)[1-5]$/.test(value) ? value : '-';
+          });
+          return {
+            nickname: row.nickname.trim().slice(0, 32),
+            points: Number.isFinite(Number(row.points)) ? Number(row.points) : 0,
+            tiers
+          };
+        })
+        .sort((left, right) => right.points - left.points || left.nickname.localeCompare(right.nickname))
+        .map((player, index) => ({ ...player, rank: index + 1 }));
+    }
+
+    async function loadLeaderboard(period) {
+      const columns = LEADERBOARD_COLUMNS.join(',');
+      const query = new URLSearchParams({
+        select: columns,
+        period: `eq.${period}`,
+        order: 'points.desc.nullslast,nickname.asc',
+        limit: '100'
+      });
+      const endpoint = `${SUPABASE_URL}/rest/v1/leaderboard?${query.toString()}`;
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY
+        },
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        throw new Error(`Supabase ответил с ошибкой ${response.status}`);
+      }
+
+      const rows = await response.json();
+      if (!Array.isArray(rows)) {
+        throw new Error('Supabase вернул данные в неожиданном формате');
+      }
+      return normalizeRows(rows);
+    }
+
+    async function switchTab(tabName) {
+      const period = tabName === 'allTime' ? 'all' : 'now';
+      const requestId = ++activeTabRequest;
       document.getElementById('tab-now').classList.toggle('active', tabName === 'now');
       document.getElementById('tab-all').classList.toggle('active', tabName === 'allTime');
-      renderLeaderboard(DEMO_DATA[tabName]);
+      setDataStatus('Загружаем рейтинг…');
+
+      try {
+        const players = await loadLeaderboard(period);
+        if (requestId !== activeTabRequest) {
+          return;
+        }
+        if (players.length > 0) {
+          renderLeaderboard(players);
+          setDataStatus('Данные загружены из Supabase', true);
+          return;
+        }
+        renderLeaderboard(DEMO_DATA[tabName]);
+        setDataStatus('В Supabase пока нет игроков — показаны примеры');
+      } catch (error) {
+        if (requestId !== activeTabRequest) {
+          return;
+        }
+        console.warn('Не удалось загрузить лидерборд из Supabase; показаны примеры:', error);
+        renderLeaderboard(DEMO_DATA[tabName]);
+        setDataStatus('Supabase пока недоступен — показаны примеры');
+      }
     }
 
     /* =======================================================================
